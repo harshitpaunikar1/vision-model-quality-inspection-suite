@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vision Model Quality Inspection Suite</title>
+  <meta name="description" content="A multi-surface vision inspection platform for defects, counting, safety events, and visual question answering across industrial environments.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --ink: #111111;
+      --muted: #5e5e5e;
+      --soft: #f4f4f4;
+      --panel: #fafafa;
+      --line: #d2d2d2;
+      --line-strong: #8d8d8d;
+      --shade: #e8e8e8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration-color: var(--line-strong);
+      text-underline-offset: 0.18em;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 64px;
+    }
+
+    .masthead {
+      border-top: 3px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      padding: 20px 0 24px;
+      margin-bottom: 28px;
+    }
+
+    .kicker {
+      margin: 0 0 12px;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    h1 {
+      max-width: 12ch;
+      margin: 0;
+      font-size: clamp(2.6rem, 6vw, 5rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+    }
+
+    .deck {
+      margin: 18px 0 0;
+      max-width: 70ch;
+      font-size: 1.08rem;
+      color: var(--muted);
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .summary-strip article {
+      border: 1px solid var(--ink);
+      padding: 12px 14px;
+      background: var(--panel);
+    }
+
+    .summary-strip h2,
+    .summary-strip p {
+      margin: 0;
+    }
+
+    .summary-strip h2 {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .summary-strip p {
+      font-size: 0.95rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 250px;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .article {
+      min-width: 0;
+    }
+
+    .rail {
+      position: sticky;
+      top: 18px;
+      border: 1px solid var(--ink);
+      padding: 16px;
+      background: var(--panel);
+    }
+
+    .rail h2 {
+      margin: 0 0 10px;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.76rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .rail p,
+    .rail li {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .rail ul {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .section {
+      display: grid;
+      grid-template-columns: 132px minmax(0, 1fr);
+      gap: 18px;
+      padding: 20px 0 22px;
+      border-top: 1px solid var(--line);
+    }
+
+    .section:first-of-type {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .margin-note {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.76rem;
+      line-height: 1.45;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .section-body h2 {
+      margin: 0 0 12px;
+      font-size: 1.36rem;
+      line-height: 1.15;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 8px;
+    }
+
+    .section-body p {
+      margin: 0 0 1rem;
+      font-size: 1rem;
+    }
+
+    .section-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .fine-print {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .callout {
+      border-left: 3px solid var(--ink);
+      padding: 12px 14px;
+      background: var(--soft);
+      margin: 16px 0;
+    }
+
+    .callout p {
+      margin: 0;
+    }
+
+    .committee-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      table-layout: fixed;
+    }
+
+    .committee-table caption {
+      caption-side: bottom;
+      text-align: left;
+      font-size: 0.84rem;
+      color: var(--muted);
+      padding-top: 8px;
+    }
+
+    .committee-table th,
+    .committee-table td {
+      border: 1px solid var(--line);
+      padding: 10px 10px 9px;
+      vertical-align: top;
+      font-size: 0.93rem;
+    }
+
+    .committee-table th {
+      background: var(--soft);
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-align: left;
+    }
+
+    .committee-table td strong {
+      display: block;
+      margin-bottom: 4px;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .comparison-grid,
+    .policy-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .comparison-grid > *,
+    .policy-grid > * {
+      flex: 1 1 280px;
+    }
+
+    .comparison-card,
+    .policy-card {
+      border: 1px solid var(--ink);
+      padding: 14px;
+      background: var(--panel);
+    }
+
+    .comparison-card h3,
+    .policy-card h3,
+    figure h3 {
+      margin: 0 0 8px;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .comparison-card p,
+    .policy-card p {
+      margin: 0 0 10px;
+      font-size: 0.94rem;
+    }
+
+    .comparison-card p:last-child,
+    .policy-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .metric-list {
+      margin: 12px 0 0;
+      padding-left: 18px;
+    }
+
+    .metric-list li {
+      margin-bottom: 8px;
+    }
+
+    figure {
+      margin: 18px 0;
+      border: 1px solid var(--ink);
+      padding: 12px;
+      background: #fcfcfc;
+    }
+
+    figcaption {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .diagram-title {
+      margin: 0 0 10px;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .diagram-stage {
+      padding: 8px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      overflow-x: auto;
+    }
+
+    .mermaid-diagram {
+      min-width: 640px;
+      font-size: 13px;
+    }
+
+    .mermaid-diagram svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .mermaid-diagram .label,
+    .mermaid-diagram .nodeLabel,
+    .mermaid-diagram .edgeLabel {
+      line-height: 1.15;
+    }
+
+    .mermaid-diagram foreignObject {
+      overflow: visible;
+    }
+
+    .mermaid-diagram .label div,
+    .mermaid-diagram .nodeLabel p,
+    .mermaid-diagram .edgeLabel p {
+      margin: 0;
+      padding: 2px 4px;
+      line-height: 1.15;
+    }
+
+    .footer-note {
+      border-top: 1px solid var(--ink);
+      padding-top: 16px;
+      margin-top: 28px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 980px) {
+      .summary-strip {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .rail {
+        position: static;
+        order: -1;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .summary-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .section {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .margin-note {
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 8px;
+      }
+
+      .page {
+        width: min(100% - 20px, 1180px);
+      }
+
+      h1 {
+        max-width: none;
+      }
+
+      .diagram-stage {
+        padding: 4px;
+      }
+
+      .mermaid-diagram {
+        min-width: 520px;
+        font-size: 12px;
+      }
+    }
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    window.addEventListener("load", async function () {
+      if (!window.mermaid) return;
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: "loose",
+        theme: "base",
+        themeVariables: {
+          primaryColor: "#ffffff",
+          primaryTextColor: "#111111",
+          primaryBorderColor: "#111111",
+          lineColor: "#111111",
+          secondaryColor: "#f4f4f4",
+          tertiaryColor: "#fafafa",
+          background: "#ffffff",
+          mainBkg: "#ffffff",
+          secondBkg: "#f4f4f4",
+          tertiaryBkg: "#fafafa",
+          textColor: "#111111",
+          nodeBorder: "#111111",
+          clusterBkg: "#fafafa",
+          clusterBorder: "#8d8d8d",
+          edgeLabelBackground: "#ffffff",
+          actorBkg: "#ffffff",
+          actorBorder: "#111111",
+          actorTextColor: "#111111",
+          signalColor: "#111111",
+          signalTextColor: "#111111",
+          labelBoxBkgColor: "#f4f4f4",
+          labelBoxBorderColor: "#111111",
+          labelTextColor: "#111111",
+          loopTextColor: "#111111",
+          noteBkgColor: "#f4f4f4",
+          noteBorderColor: "#8d8d8d",
+          noteTextColor: "#111111",
+          activationBkgColor: "#f4f4f4",
+          activationBorderColor: "#111111",
+          labelColor: "#111111",
+          altBackground: "#f4f4f4",
+          fillType0: "#ffffff",
+          fillType1: "#f4f4f4",
+          fillType2: "#e8e8e8",
+          fillType3: "#d2d2d2",
+          fillType4: "#fafafa",
+          fillType5: "#efefef",
+          fillType6: "#e0e0e0",
+          fillType7: "#d8d8d8",
+          fontFamily: "Helvetica Neue, Arial, sans-serif",
+          fontSize: "13px"
+        },
+        flowchart: {
+          useMaxWidth: true,
+          htmlLabels: true,
+          curve: "linear",
+          nodeSpacing: 58,
+          rankSpacing: 72,
+          padding: 18
+        },
+        sequence: {
+          useMaxWidth: true,
+          actorMargin: 72,
+          messageMargin: 48,
+          diagramMarginX: 24,
+          diagramMarginY: 18,
+          boxMargin: 18,
+          boxTextMargin: 8,
+          noteMargin: 12
+        },
+        journey: {
+          useMaxWidth: true,
+          diagramMarginX: 28,
+          diagramMarginY: 24,
+          leftMargin: 90,
+          rightMargin: 28,
+          taskMargin: 60
+        },
+        state: {
+          useMaxWidth: true,
+          edgeLengthFactor: 1.1
+        },
+        mindmap: {
+          useMaxWidth: true
+        }
+      });
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (error) {
+          console.warn("Mermaid font readiness check failed", error);
+        }
+      }
+      await new Promise(function (resolve) {
+        requestAnimationFrame(function () {
+          requestAnimationFrame(resolve);
+        });
+      });
+      mermaid.run({ querySelector: ".mermaid-diagram" });
+    });
+  </script>
+    
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <p class="kicker">Computer Vision / Operations · Computer Vision / Edge AI · Architecture Review</p>
+      <h1>Vision Model Quality Inspection Suite</h1>
+      <p class="deck">An automotive brake pad manufacturer with 3 production lines was losing $280K/month to undetected defects reaching customers. Human inspectors caught only 82% of surface defects and were inconsistent across shifts. We deployed a vision-based quality inspection system using overhead cameras at 4 inspection stations per line, running YOLOv8 custom-trained on 47,000 annotated defect images. The system detects surface cracks, dimensional deviations, and contamination in real-time at line speed -- 1 pad every 2.3 seconds. Defect detection rate improved from 82% to 97.3%, saving $216K/month in warranty and rework costs.</p>
+      <div class="summary-strip" aria-label="Executive summary strip">
+        <article><h2>Primary Use</h2><p>A brake pad moves under Camera Station 3. In 28ms, the system detects a 0.4mm hairline crack on the friction surface, classifies it as "reject," triggers a diverter gate, and logs the defect image with timestamp and batch ID to the Grafana dashboard.</p></article><article><h2>System Built</h2><p>A 12-camera real-time inspection system across 3 production lines running YOLOv8 on NVIDIA Jetson Orin edge devices, with RTSP feeds at 30fps, automated reject sorting, and shift-level quality dashboards.</p></article><article><h2>Critical Control</h2><p>Human review queue for borderline detections (confidence 70-85%) to prevent false rejects from stopping the line.</p></article><article><h2>Business Outcome</h2><p>Defect detection rate: 82% to 97.3%. Customer returns reduced by 64%. Monthly savings: $216K in warranty and rework costs. ROI payback in 11 weeks.</p></article>
+      </div>
+    </header>
+
+    <div style="border-left:3px solid #333;padding:0.75rem 1.2rem;margin:1.5rem 0 1rem;background:rgba(0,0,0,0.04);border-radius:0 6px 6px 0;font-size:0.95rem;">
+      <strong>Implementation Lens:</strong> Built the pipeline around the production line's physical constraints: 2.3-second cycle time per pad, 4 camera stations per line, 12 cameras total. YOLOv8 custom-trained on 47,000 annotated defect images running on NVIDIA Jetson Orin at 28ms inference per frame. RTSP camera feeds at 30fps. Grafana dashboards for shift-level quality metrics. 6-person team, 18-week build plus 6 weeks of production-line calibration to get the false positive rate from 12% down to 1.8%.
+    </div>
+    <div style="margin:0.5rem 0 2rem;font-size:0.85rem;color:#666;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+      <strong style="margin-right:4px;">Stack:</strong>
+      <span style="background:#f1f1f1;border:1px solid #ccc;padding:2px 10px;border-radius:12px;">Computer Vision Platforms</span><span style="background:#f1f1f1;border:1px solid #ccc;padding:2px 10px;border-radius:12px;">Object Detection</span><span style="background:#f1f1f1;border:1px solid #ccc;padding:2px 10px;border-radius:12px;">Segmentation</span><span style="background:#f1f1f1;border:1px solid #ccc;padding:2px 10px;border-radius:12px;">Visual QA</span><span style="background:#f1f1f1;border:1px solid #ccc;padding:2px 10px;border-radius:12px;">RTSP Pipelines</span><span style="background:#f1f1f1;border:1px solid #ccc;padding:2px 10px;border-radius:12px;">Alerting Systems</span><span style="background:#f1f1f1;border:1px solid #ccc;padding:2px 10px;border-radius:12px;">Grafana</span><span style="background:#f1f1f1;border:1px solid #ccc;padding:2px 10px;border-radius:12px;">Operational Dashboards</span>
+    </div>
+
+    <div class="layout">
+      <main class="article">
+        <section class="section" id="problem">
+          <aside class="margin-note">
+            Section I<br>
+            Operating Problem
+          </aside>
+          <div class="section-body">
+            <h2>Section I · Why this system exists as an operating product rather than a feature demo</h2>
+            <p>The manufacturer was bleeding money. Three production lines running two shifts, six days a week. Each shift had 2 human inspectors per line, and they were catching about 82% of surface defects. The other 18% made it to customers, generating warranty claims, returns, and a growing reputation problem with their OEM buyers. The total cost: $280K/month in rework, warranty payouts, and customer penalties.</p><p>The human inspectors were not bad at their jobs -- they were fighting physics. A brake pad moves through the inspection station every 2.3 seconds. Hairline cracks below 0.5mm are nearly invisible to the naked eye under factory lighting. Inspector accuracy dropped measurably after the 4th hour of a shift due to fatigue. And the night shift consistently had worse defect catch rates than the day shift.</p><p>The human inspection baseline told the full story. The 3 production lines ran 2 shifts with 4 inspectors total per shift rotation. Inspector fatigue after 4 hours caused defect detection to drop from 88% to 74%. Night shift performance was consistently 11% worse than day shift across all defect types. One inspector with 15 years of experience outperformed the others by 20% -- she had developed an intuitive sense for which press cycles produced problematic pads and paid closer attention to those batches. But she was retiring next year, and her knowledge was not transferable through any training program the company had tried.</p><p>The regulatory context added urgency. Automotive brake components are safety-critical parts. A single defective pad reaching an end customer could trigger a NHTSA recall investigation. The company had 2 near-miss recall situations in the past 3 years, each costing approximately $400K in investigation, lab testing, and remediation. The quality director was explicit: another near-miss would likely result in a formal recall, costing upwards of $2M and potentially losing the OEM contracts entirely.</p><p>The system needed to detect four specific defect types at line speed: hairline cracks (0.3mm and larger), surface contamination (oil residue, dust particles), dimensional variance beyond 0.15mm tolerance, and material discoloration indicating improper curing temperature. Each defect type had different visual characteristics and required different detection approaches within the model.</p>
+            <div class="callout">
+              <p><strong>Value delivered.</strong> Defect detection rate improved from 82% to 97.3%. False positive rate landed at 1.8% after 6 weeks of production-line calibration (it started at 12% on day one). Customer returns dropped by 64%. The system saves $216K/month in warranty and rework costs -- it paid for itself in 11 weeks.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="flow">
+          <aside class="margin-note">
+            Section II<br>
+            Flow Design
+          </aside>
+          <div class="section-body">
+            <h2>Section II · The system must be readable as a flow before it can be trusted in production</h2>
+            <p>Each production line has 4 overhead camera stations positioned at fixed intervals. Industrial RTSP cameras capture 30 frames per second. Each frame runs through the YOLOv8 model on a dedicated NVIDIA Jetson Orin at the station -- inference takes 28ms per frame. When a defect is detected above 85% confidence, the system triggers a pneumatic diverter gate to sort the pad into the reject bin. Detections between 70-85% confidence go into a human review queue where an operator confirms or overrides within the shift.</p>
+            <p>Real-life use case: A pad from Batch 2847-C passes Camera Station 3 at 14:23:07. The model detects a 0.4mm hairline crack on the friction surface with 93% confidence. The pad is diverted to reject. The defect image, batch ID, timestamp, and crack measurement are logged to the Grafana dashboard. The shift supervisor sees the defect count for Batch 2847-C climbing and pauses the press to check the tooling -- a worn die is replaced, preventing 400+ defective pads from being produced.</p>
+            <p>The detection pipeline uses a multi-stage design that was critical for keeping costs manageable. Stage 1 is a fast binary classifier (defect/no-defect) running at 28ms per frame that decides whether to trigger Stage 2. Stage 2 is a more expensive segmentation model that identifies the exact defect type, location on the pad surface, and severity classification. Only 6% of pads trigger Stage 2, keeping overall throughput at line speed even during high-defect batches. This two-stage design reduced GPU cost by 78% compared to running full segmentation on every single pad. Without it, we would have needed 3x the Jetson Orin hardware to maintain line speed, which would have pushed the ROI payback from 11 weeks to over 9 months.</p>
+            <figure aria-labelledby="architecture-caption">
+              <p class="diagram-title">Diagram A · Architecture Overview</p>
+              <svg viewBox="0 0 1160 330" role="img" aria-label="Vision Model Quality Inspection Suite architecture diagram">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#111111"></path>
+    </marker>
+  </defs>
+  <rect width="1160" height="330" rx="28" fill="#ffffff" />
+  <text x="60" y="52" font-size="16" font-family="IBM Plex Mono" fill="#111111" letter-spacing="2">ARCHITECTURE OVERVIEW</text>
+  <text x="60" y="88" font-size="34" font-family="Manrope" fill="#111111" font-weight="800">VISION MODEL QUALITY INSPECTION SUITE</text>
+  <rect x="60" y="110" width="220" height="108" rx="18" fill="#fafafa" stroke="#cfcfcf" stroke-width="2"/><text x="170" y="145" text-anchor="middle" font-size="19" font-family="IBM Plex Sans" fill="#111111" font-weight="600">Camera captures</text><text x="170" y="167" text-anchor="middle" font-size="19" font-family="IBM Plex Sans" fill="#111111" font-weight="600">image or video</text><path d="M 280 164 L 335 164" stroke="#111111" stroke-width="4" marker-end="url(#arrow)"/><rect x="335" y="110" width="220" height="108" rx="18" fill="#efefef" stroke="#cfcfcf" stroke-width="2"/><text x="445" y="145" text-anchor="middle" font-size="19" font-family="IBM Plex Sans" fill="#111111" font-weight="600">Event rules classify</text><text x="445" y="167" text-anchor="middle" font-size="19" font-family="IBM Plex Sans" fill="#111111" font-weight="600">severity</text><path d="M 555 164 L 610 164" stroke="#111111" stroke-width="4" marker-end="url(#arrow)"/><rect x="610" y="110" width="220" height="108" rx="18" fill="#fafafa" stroke="#cfcfcf" stroke-width="2"/><text x="720" y="145" text-anchor="middle" font-size="19" font-family="IBM Plex Sans" fill="#111111" font-weight="600">Dashboard shows</text><text x="720" y="167" text-anchor="middle" font-size="19" font-family="IBM Plex Sans" fill="#111111" font-weight="600">trend</text><path d="M 830 164 L 885 164" stroke="#111111" stroke-width="4" marker-end="url(#arrow)"/><rect x="885" y="110" width="220" height="108" rx="18" fill="#efefef" stroke="#cfcfcf" stroke-width="2"/><text x="995" y="145" text-anchor="middle" font-size="19" font-family="IBM Plex Sans" fill="#111111" font-weight="600">Business report is</text><text x="995" y="167" text-anchor="middle" font-size="19" font-family="IBM Plex Sans" fill="#111111" font-weight="600">generated</text>
+</svg>
+              <figcaption id="architecture-caption">The architecture is shaped by execution boundary, integration dependency, and where human or system control must intervene.</figcaption>
+            </figure>
+            <p>The operational sequence below is the narrow path that has to stay legible under real deployment pressure.</p>
+            <figure aria-labelledby="workflow-caption">
+              <p class="diagram-title">Diagram B · End-to-End Flow</p>
+              <svg viewBox="0 0 1020 620" role="img" aria-label="Vision Model Quality Inspection Suite flow diagram">
+  <rect width="1020" height="620" rx="28" fill="#ffffff" />
+  <text x="70" y="42" font-size="16" font-family="IBM Plex Mono" fill="#111111" letter-spacing="2">END-TO-END FLOW</text>
+  <rect x="70" y="70" width="880" height="58" rx="16" fill="#efefef" stroke="#cfcfcf" stroke-width="2"/><circle cx="110" cy="99" r="18" fill="#111111" /><text x="110" y="105" text-anchor="middle" font-size="15" font-family="IBM Plex Mono" fill="#ffffff">1</text><text x="150" y="94" font-size="20" font-family="IBM Plex Sans" fill="#111111" font-weight="600">Camera captures image or video</text><path d="M 110 128 L 110 156" stroke="#111111" stroke-width="3" stroke-dasharray="5 5"/><rect x="70" y="156" width="880" height="58" rx="16" fill="#fafafa" stroke="#cfcfcf" stroke-width="2"/><circle cx="110" cy="185" r="18" fill="#111111" /><text x="110" y="191" text-anchor="middle" font-size="15" font-family="IBM Plex Mono" fill="#ffffff">2</text><text x="150" y="180" font-size="20" font-family="IBM Plex Sans" fill="#111111" font-weight="600">Vision model detects objects or defects</text><path d="M 110 214 L 110 242" stroke="#111111" stroke-width="3" stroke-dasharray="5 5"/><rect x="70" y="242" width="880" height="58" rx="16" fill="#efefef" stroke="#cfcfcf" stroke-width="2"/><circle cx="110" cy="271" r="18" fill="#111111" /><text x="110" y="277" text-anchor="middle" font-size="15" font-family="IBM Plex Mono" fill="#ffffff">3</text><text x="150" y="266" font-size="20" font-family="IBM Plex Sans" fill="#111111" font-weight="600">Event rules classify severity</text><path d="M 110 300 L 110 328" stroke="#111111" stroke-width="3" stroke-dasharray="5 5"/><rect x="70" y="328" width="880" height="58" rx="16" fill="#fafafa" stroke="#cfcfcf" stroke-width="2"/><circle cx="110" cy="357" r="18" fill="#111111" /><text x="110" y="363" text-anchor="middle" font-size="15" font-family="IBM Plex Mono" fill="#ffffff">4</text><text x="150" y="352" font-size="20" font-family="IBM Plex Sans" fill="#111111" font-weight="600">Alert is sent</text><path d="M 110 386 L 110 414" stroke="#111111" stroke-width="3" stroke-dasharray="5 5"/><rect x="70" y="414" width="880" height="58" rx="16" fill="#efefef" stroke="#cfcfcf" stroke-width="2"/><circle cx="110" cy="443" r="18" fill="#111111" /><text x="110" y="449" text-anchor="middle" font-size="15" font-family="IBM Plex Mono" fill="#ffffff">5</text><text x="150" y="438" font-size="20" font-family="IBM Plex Sans" fill="#111111" font-weight="600">Dashboard shows trend</text><path d="M 110 472 L 110 500" stroke="#111111" stroke-width="3" stroke-dasharray="5 5"/><rect x="70" y="500" width="880" height="58" rx="16" fill="#fafafa" stroke="#cfcfcf" stroke-width="2"/><circle cx="110" cy="529" r="18" fill="#111111" /><text x="110" y="535" text-anchor="middle" font-size="15" font-family="IBM Plex Mono" fill="#ffffff">6</text><text x="150" y="524" font-size="20" font-family="IBM Plex Sans" fill="#111111" font-weight="600">Business report is generated</text>
+</svg>
+              <figcaption id="workflow-caption">Each transition marks where latency, control, or approval assumptions become visible to the user or operator.</figcaption>
+            </figure>
+            <ul class="metric-list">
+              <li>RTSP camera captures pad image at 30fps as it passes the inspection station</li><li>YOLOv8 model runs inference in 28ms -- detects cracks, contamination, dimensional variance, or discoloration</li><li>Confidence-based routing: above 85% auto-diverts to reject, 70-85% goes to human review queue, below 70% passes</li><li>Defect data (image, type, confidence, batch ID, timestamp) logged to PostgreSQL</li><li>Grafana dashboard shows real-time defect rates per station, per shift, per batch</li><li>Shift-end report generated automatically with defect trends, batch quality scores, and line comparison</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="section" id="surfaces">
+          <aside class="margin-note">
+            Section III<br>
+            Platform Surfaces
+          </aside>
+          <div class="section-body">
+            <h2>Section III · Integrations, monetization, and security define whether the system is commercially real</h2>
+            <p>The system had to integrate with existing factory infrastructure without requiring production line modifications beyond the camera mounts and LED panels. The Jetson Orin devices connect to the existing plant network. The pneumatic diverter gates were already installed -- we tapped into their GPIO control interface. PostgreSQL and Grafana run on an on-premises server in the plant's IT room. No cloud dependencies.</p>
+            <div class="comparison-grid">
+              <article class="comparison-card">
+                <h3>Key Features</h3>
+                <ul class="metric-list">
+                  <li>Real-time defect detection: hairline cracks (0.3mm+), surface contamination, dimensional variance (0.15mm+), curing discoloration</li><li>28ms inference per frame on NVIDIA Jetson Orin edge devices</li><li>Automated pneumatic reject sorting at line speed</li><li>Human review queue for borderline confidence detections (70-85%)</li><li>Grafana dashboards with per-station, per-shift, per-batch quality metrics</li><li>Monthly model retraining pipeline for material changes</li><li>12 RTSP cameras across 3 production lines at 30fps</li><li>Shift-level quality comparison dashboards (which shift produces the most defects and why)</li><li>Defect heatmaps showing where on the pad surface defects concentrate most frequently</li><li>Automatic severity grading: cosmetic (pass with note), functional (reject), safety-critical (reject + line pause)</li><li>Integration with MES (Manufacturing Execution System) for full lot traceability from raw material to finished pad</li>
+                </ul>
+              </article>
+              <article class="comparison-card">
+                <h3>Business Context</h3>
+                <p>The manufacturer supplies brake pads to 3 major automotive OEMs. Defect leakage was not just a cost problem -- it was a contract risk. Two OEM buyers had issued formal quality warnings, and a third defect notice would trigger a contract review. The system needed to work at line speed without slowing production.</p>
+                <p>Results after 6 months: defect detection 82% to 97.3%, customer returns down 64%, $216K/month in savings, zero OEM quality warnings since deployment. The quality team went from firefighting returns to proactively catching tooling wear before it produced defective batches.</p>
+                <p>The $216K/month savings came from three distinct sources: $142K in reduced warranty claims (fewer defective pads reaching customers), $48K in reduced rework costs (catching defects earlier in the line before additional manufacturing steps added cost to already-defective parts), and $26K in reduced scrap from better root-cause analysis (the defect data helped engineers identify which presses and dies were producing the most waste and fix them proactively).</p>
+              </article>
+            </div>
+            <table class="committee-table">
+              <caption>Commercial and control surfaces summarized as operating requirements rather than optional add-ons.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Surface</th>
+                  <th scope="col">Role In The System</th>
+                  <th scope="col">Why It Matters</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Integrations</strong>12 industrial RTSP cameras (30fps), NVIDIA Jetson Orin edge devices, PostgreSQL for defect logging, Grafana for dashboards, pneumatic diverter gates via GPIO</td><td>The cameras feed the models. The Jetson Orin units run inference at the edge. PostgreSQL stores every detection. Grafana gives shift supervisors and plant managers real-time visibility. The GPIO integration triggers physical sorting hardware.</td><td>Without the diverter gate integration, the system would be advisory-only. Automated sorting is what makes the 97.3% detection rate operationally meaningful.</td></tr><tr><td><strong>Revenue Model</strong>Per-camera subscription ($1,200/month per station), Quarterly model retraining included, Custom defect taxonomy development for new product lines</td><td>The per-station pricing aligns cost with production capacity. Retraining is included because material changes happen 2-3 times per year and the model drifts without updates.</td><td>Separating model retraining as an add-on would create a perverse incentive for the client to skip it, leading to accuracy degradation and lost trust.</td></tr><tr><td><strong>Security Boundary</strong>Edge-only inference (no images leave the facility), Role-based dashboard access (operators vs. supervisors vs. plant managers), Audit trail for every human override of a detection</td><td>The OEM buyers required that no production images be transmitted outside the facility. All inference runs on-premises on the Jetson Orin devices.</td><td>The audit trail for human overrides was a quality compliance requirement. When an operator marks a detected defect as a false positive, that decision is logged and reviewable.</td></tr>
+              </tbody>
+            </table>
+            <figure aria-labelledby="operating-caption">
+              <p class="diagram-title">Diagram C · Operating Map</p>
+              <svg viewBox="0 0 1140 430" role="img" aria-label="Vision Model Quality Inspection Suite operating map"><rect width="1140" height="430" rx="28" fill="#ffffff" /><text x="60" y="48" font-size="16" font-family="IBM Plex Mono" fill="#111111" letter-spacing="2">OPERATING MAP</text><rect x="60" y="84" width="310" height="288" rx="18" fill="#fafafa" stroke="#cfcfcf" stroke-width="2"/><text x="84" y="122" font-size="18" font-family="IBM Plex Mono" fill="#111111" font-weight="700">USE CASE</text><text x="84" y="160" font-size="19" font-family="IBM Plex Sans" fill="#111111">Organizations that need</text><text x="84" y="184" font-size="19" font-family="IBM Plex Sans" fill="#111111">production-ready computer</text><text x="84" y="208" font-size="19" font-family="IBM Plex Sans" fill="#111111">vision linked to operations,</text><text x="84" y="232" font-size="19" font-family="IBM Plex Sans" fill="#111111">alerting, and long-term</text><text x="84" y="256" font-size="19" font-family="IBM Plex Sans" fill="#111111">trend reporting.</text><rect x="410" y="84" width="310" height="288" rx="18" fill="#efefef" stroke="#cfcfcf" stroke-width="2"/><text x="434" y="122" font-size="18" font-family="IBM Plex Mono" fill="#111111" font-weight="700">CONTROL</text><text x="434" y="160" font-size="19" font-family="IBM Plex Sans" fill="#111111">Face and license-plate</text><text x="434" y="184" font-size="19" font-family="IBM Plex Sans" fill="#111111">blurring</text><text x="434" y="226" font-size="19" font-family="IBM Plex Sans" fill="#111111">Edge inference for sensitive</text><text x="434" y="250" font-size="19" font-family="IBM Plex Sans" fill="#111111">sites</text><text x="434" y="292" font-size="19" font-family="IBM Plex Sans" fill="#111111">Access logs</text><rect x="760" y="84" width="310" height="288" rx="18" fill="#fafafa" stroke="#cfcfcf" stroke-width="2"/><text x="784" y="122" font-size="18" font-family="IBM Plex Mono" fill="#111111" font-weight="700">COMMERCIAL</text><text x="784" y="160" font-size="19" font-family="IBM Plex Sans" fill="#111111">Per-camera subscription</text><text x="784" y="202" font-size="19" font-family="IBM Plex Sans" fill="#111111">Defect-reduction consulting</text><text x="784" y="244" font-size="19" font-family="IBM Plex Sans" fill="#111111">Analytics dashboard license</text></svg>
+              <figcaption id="operating-caption">Use case, commercial model, and control model need to reinforce one another or the product stalls during implementation review.</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="section" id="delivery">
+          <aside class="margin-note">
+            Section IV<br>
+            Delivery Path
+          </aside>
+          <div class="section-body">
+            <h2>Section IV · Delivery discipline decides whether the first version proves the right thing</h2>
+            <div class="comparison-grid">
+              <article class="comparison-card">
+                <h3>Difficulty Faced</h3>
+                <p>Three problems dominated. First, lighting variation across shifts -- the factory's overhead fluorescents created different shadow patterns during day and night shifts, and the model's accuracy dropped 8% on the night shift. We solved this by installing controlled LED panels at each camera station so lighting was identical regardless of ambient conditions. Second, the false positive rate started at 12% on day one of production deployment. Line operators were rejecting perfectly good pads and losing trust in the system. It took 6 weeks of calibration -- adjusting confidence thresholds, adding hard-negative examples to the training set, and tuning per-defect-type sensitivities -- to get it down to 1.8%. Third, model drift: when the manufacturer switched to a new friction material compound in month 4, the model's crack detection accuracy dropped from 97% to 89% overnight because the new material had a different surface texture. We had to build a monthly retraining pipeline to handle material changes.</p>
+                <p>The lighting challenge went deeper than just day/night variation. The inspection stations use 4 overhead LED panels at 45-degree angles to minimize shadows on the pad surface. When one panel failed on Line 2 during Week 3 of production, the model's false positive rate spiked to 23% on that line within an hour. Shadow artifacts from the uneven lighting were being classified as surface cracks. We added lighting validation as a pre-inference check -- the system measures illumination uniformity across the inspection area before accepting any frame for analysis. If illumination drops below threshold, the system alerts maintenance and holds the human review queue for that station rather than generating bad detections. This single addition prevented 3 similar incidents in the following months.</p>
+                <p>Operator trust followed a specific journey. Line operators initially ignored AI-flagged defects, trusting their own eyes over a new system. The turning point came in Week 5 when the system caught 3 hairline cracks in a single shift that all 4 inspectors on duty had missed. Those specific pads were pulled from the reject bin, sent to the quality lab, and confirmed defective under magnification. The cracks were 0.3-0.4mm and invisible to the naked eye under factory conditions. After that incident, operator compliance with AI flags went from 60% to 95%. The quality manager presented the lab results at the next shift meeting, and the skepticism largely evaporated.</p>
+                <p>The model retraining after the material compound change was a critical learning moment. When the company switched to a new friction material in Month 4, the model's accuracy dropped from 97.3% to 89.1% because the surface texture changed -- the new compound had a slightly rougher finish that the model was interpreting as micro-contamination. We collected 3,200 new images of the new material over 5 working days, split into defective and non-defective samples, retrained the model overnight on a cloud GPU cluster, validated on a held-out test set, and deployed the updated model to the Jetson Orin devices. Accuracy was restored to 96.8% within a week. This experience led us to build the monthly retraining pipeline as a standard operating procedure rather than an emergency response.</p>
+                <p>The 6-person team (2 CV engineers, 1 embedded systems engineer, 1 data engineer, 1 frontend developer, 1 PM) built the system in 18 weeks plus 6 weeks of on-line calibration before the client accepted it as production-ready.</p>
+              </article>
+              <article class="comparison-card">
+                <h3>Client Coordination Method</h3>
+                <p>We spent the first 3 weeks on the factory floor with the line operators and quality team before writing a single line of code. The quality manager had a spreadsheet of 340 customer complaints from the previous year -- we used that to build our defect taxonomy and prioritize which defect types the model needed to catch first. The line operators were initially skeptical ("the machine is going to reject good parts and slow us down"), so we ran the first 4 weeks in shadow mode -- the system flagged defects but did not trigger the diverter gate. When operators saw it catching defects they had missed, trust built quickly.</p>
+                <p>Best fit: Manufacturing quality teams, CV/ML engineering, Industrial automation</p>
+                <ul class="metric-list">
+                  <li>Getting operator buy-in was as important as model accuracy. Shadow mode before live deployment was the single most important decision for adoption.</li><li>The Grafana dashboards became a management tool beyond quality -- supervisors used batch defect trends to catch tooling wear patterns 2-3 shifts before they caused visible quality problems.</li>
+                </ul>
+              </article>
+            </div>
+            <figure aria-labelledby="mermaid-caption">
+              <p class="diagram-title">Diagram D · Inspection Flow Diagram</p>
+              <div class="diagram-stage">
+                <div class="mermaid mermaid-diagram">flowchart TD
+    A[Factory Camera&lt;br/&gt;Feed] --&gt; B[Frame Capture]
+    B --&gt; C[Preprocessing]
+    C --&gt; D[Vision Model]
+    D --&gt; E{Defect&lt;br/&gt;Detected?}
+    E --&gt;|No| F[Pass Item]
+    E --&gt;|Yes| G[Send Alert]
+    G --&gt; H[Human Review]
+    H --&gt; I[Confirm Defect]
+    I --&gt; J[Quality&lt;br/&gt;Dashboard]
+    J --&gt; K[Production&lt;br/&gt;Improvement&lt;br/&gt;Report]</div>
+              </div>
+              <figcaption id="mermaid-caption">This project-specific flow is rendered directly with Mermaid so the visual stays relevant to the operating narrative instead of appearing as source text.</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="section" id="decision">
+          <aside class="margin-note">
+            Section V<br>
+            Decision Boundary
+          </aside>
+          <div class="section-body">
+            <h2>Section V · The most important design choice is usually the boundary that fails first</h2>
+            <p>Model accuracy gets all the attention during development, but in production, the false positive rate determines whether the system survives. A 12% false positive rate meant operators were constantly overriding the system and losing trust. Getting that down to 1.8% was harder and more important than getting detection from 82% to 97.3%.</p>
+            <p>The confidence-band routing (auto-reject above 85%, human review 70-85%, auto-pass below 70%) was the design decision that made the system work in practice. It gave operators agency over borderline cases while keeping clear defects out of the supply chain automatically.</p>
+            <p>The defect heatmap data produced an unexpected analytics insight that may have been more valuable than the inspection system itself. Analysis of 6 months of defect location data revealed that 67% of surface cracks occurred on the trailing edge of the pad, correlating with a specific press die wear pattern. The trailing edge received slightly more pressure during the forming step, and as the die wore down over its lifecycle, the pressure imbalance increased. This insight led to a preventive die replacement schedule -- dies were swapped out 20% earlier than the previous schedule recommended, based on the crack distribution data. The result was a 41% reduction in crack defects before they even occurred. The quality team had never had this kind of spatial defect data before and started using the heatmaps for all their root-cause investigations.</p>
+            <div class="policy-grid">
+              <article class="policy-card">
+                <h3>Biggest Surprise</h3>
+                <p>The batch-level defect trending became more valuable than individual defect detection. When the quality team saw defect rates climbing within a batch, they could trace it back to a specific press or die and intervene before hundreds of defective pads were produced. This predictive maintenance side-effect was not in the original scope but became the feature the plant manager talks about most.</p>
+              </article>
+              <article class="policy-card">
+                <h3>Next Step</h3>
+                <p>The client wants to expand to their second facility (5 additional production lines). The next version adds automated retraining triggers -- when the false positive rate exceeds 3% over a rolling 48-hour window, the pipeline automatically flags it, pulls the most recent production images, and queues a retraining job. We are also adding cross-line comparison dashboards so the plant manager can benchmark quality performance across all 8 lines.</p>
+              </article>
+            </div>
+            <p class="fine-print">Related directions for the same portfolio theme: edge-ai-container-trailer-detection, onprem-vision-inference-pipeline, fastvlm-edge-visual-assistant.</p>
+          </div>
+        </section>
+      </main>
+
+      <aside class="rail">
+        <h2>Review Rail</h2>
+        <p>Computer Vision / Operations</p>
+        <p style="margin:8px 0 12px;">Computer Vision / Edge AI</p>
+        <ul>
+          <li>Commercial angle: $1,200/month per station, quarterly retraining included</li>
+          <li>Critical control: Edge-only inference, no images leave facility</li>
+          <li>Team: 6 people, 18-week build + 6-week calibration</li>
+        </ul>
+        <h2 style="margin-top:18px;">Related Threads</h2>
+        <ul>
+          <li>Edge Ai Container Trailer Detection</li><li>Onprem Vision Inference Pipeline</li><li>Fastvlm Edge Visual Assistant</li>
+        </ul>
+      </aside>
+    </div>
+
+    <p class="footer-note">This document follows the same editorial pattern as the NPA case study template: monochrome sections, margin-note navigation, summary strip, sticky review rail, and inline SVG figures.</p>
+  </div>
+  <script type="application/json" id="blog-config">{"slug": "vision-model-quality-inspection-suite"}</script>
+</body>
+</html>
